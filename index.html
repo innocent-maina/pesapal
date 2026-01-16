@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRSQL - Employee & Department Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .main-content {
+            padding: 30px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+        }
+
+        .tab:hover {
+            color: #667eea;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+
+        .section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section h2::before {
+            content: '▸';
+            color: #667eea;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-right: 10px;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button.secondary {
+            background: #6c757d;
+        }
+
+        button.danger {
+            background: #dc3545;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.9em;
+            margin: 0;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .message.show {
+            display: block;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .empty-state::before {
+            content: '📋';
+            font-size: 3em;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .badge.primary {
+            background: #e7f3ff;
+            color: #004085;
+        }
+
+        .badge.unique {
+            background: #fff3cd;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🗄️ PRSQL Database Manager</h1>
+            <p>Employee & Department Management System</p>
+        </header>
+
+        <div class="main-content">
+            <div id="message" class="message"></div>
+
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('setup')">Setup Tables</button>
+                <button class="tab" onclick="switchTab('departments')">Departments</button>
+                <button class="tab" onclick="switchTab('employees')">Employees</button>
+                <button class="tab" onclick="switchTab('join')">View All (JOIN)</button>
+            </div>
+
+            <!-- SETUP TAB -->
+            <div id="setup" class="tab-content active">
+                <div class="section">
+                    <h2>Initialize Database Tables</h2>
+                    <p style="margin-bottom: 20px; color: #666;">Create the database schema with column types and constraints.</p>
+
+                    <div style="background: white; padding: 15px; border-radius: 6px; margin-bottom: 15px;">
+                        <strong>Departments Table:</strong>
+                        <ul style="margin-left: 20px; margin-top: 10px; color: #666;">
+                            <li>id <span class="badge primary">INT PRIMARY KEY</span></li>
+                            <li>name <span class="badge">TEXT</span></li>
+                            <li>budget <span class="badge">INT</span></li>
+                        </ul>
+                    </div>
+
+                    <div style="background: white; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
+                        <strong>Employees Table:</strong>
+                        <ul style="margin-left: 20px; margin-top: 10px; color: #666;">
+                            <li>id <span class="badge primary">INT PRIMARY KEY</span></li>
+                            <li>name <span class="badge">TEXT</span></li>
+                            <li>email <span class="badge unique">TEXT UNIQUE</span></li>
+                            <li>department_id <span class="badge">INT</span></li>
+                        </ul>
+                    </div>
+
+                    <button onclick="initializeTables()">Create Tables</button>
+                </div>
+            </div>
+
+            <!-- DEPARTMENTS TAB -->
+            <div id="departments" class="tab-content">
+                <div class="section">
+                    <h2>Add Department</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>ID (INT, PRIMARY KEY)</label>
+                            <input type="number" id="dept_id" placeholder="1">
+                        </div>
+                        <div class="form-group">
+                            <label>Name (TEXT)</label>
+                            <input type="text" id="dept_name" placeholder="Engineering">
+                        </div>
+                        <div class="form-group">
+                            <label>Budget (INT)</label>
+                            <input type="number" id="dept_budget" placeholder="500000">
+                        </div>
+                    </div>
+                    <button onclick="addDepartment()">Add Department</button>
+                </div>
+
+                <div class="section">
+                    <h2>All Departments</h2>
+                    <div id="departments-list"></div>
+                </div>
+            </div>
+
+            <!-- EMPLOYEES TAB -->
+            <div id="employees" class="tab-content">
+                <div class="section">
+                    <h2>Add Employee</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>ID (INT, PRIMARY KEY)</label>
+                            <input type="number" id="emp_id" placeholder="101">
+                        </div>
+                        <div class="form-group">
+                            <label>Name (TEXT)</label>
+                            <input type="text" id="emp_name" placeholder="Alice Smith">
+                        </div>
+                        <div class="form-group">
+                            <label>Email (TEXT, UNIQUE)</label>
+                            <input type="email" id="emp_email" placeholder="alice@company.com">
+                        </div>
+                        <div class="form-group">
+                            <label>Department ID (INT)</label>
+                            <input type="number" id="emp_dept_id" placeholder="1">
+                        </div>
+                    </div>
+                    <button onclick="addEmployee()">Add Employee</button>
+                </div>
+
+                <div class="section">
+                    <h2>All Employees</h2>
+                    <div id="employees-list"></div>
+                </div>
+            </div>
+
+            <!-- JOIN TAB -->
+            <div id="join" class="tab-content">
+                <div class="section">
+                    <h2>Employee-Department JOIN View</h2>
+                    <p style="margin-bottom: 20px; color: #666;">
+                        Shows all employees with their department information using INNER JOIN.
+                        <br><strong>SQL:</strong> <code>SELECT * FROM employees JOIN departments ON employees.department_id = departments.id</code>
+                    </p>
+                    <button onclick="loadJoinView()">Refresh JOIN View</button>
+                    <div id="join-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8000';
+
+        function showMessage(text, type = 'success') {
+            const msg = document.getElementById('message');
+            msg.textContent = text;
+            msg.className = `message ${type} show`;
+            setTimeout(() => msg.classList.remove('show'), 4000);
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+
+            // Auto-load data when switching to view tabs
+            if (tabName === 'departments') loadDepartments();
+            if (tabName === 'employees') loadEmployees();
+            if (tabName === 'join') loadJoinView();
+        }
+
+        async function initializeTables() {
+            try {
+                // Create departments table
+                await fetch(`${API_URL}/create`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        sql: 'CREATE TABLE departments (id INT PRIMARY KEY, name TEXT, budget INT)'
+                    })
+                });
+
+                // Create employees table
+                await fetch(`${API_URL}/create`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        sql: 'CREATE TABLE employees (id INT PRIMARY KEY, name TEXT, email TEXT UNIQUE, department_id INT)'
+                    })
+                });
+
+                showMessage('✓ Tables created successfully! Go to Departments or Employees tab to add data.', 'success');
+            } catch (error) {
+                showMessage('Error creating tables: ' + error.message, 'error');
+            }
+        }
+
+        async function addDepartment() {
+            const id = document.getElementById('dept_id').value;
+            const name = document.getElementById('dept_name').value;
+            const budget = document.getElementById('dept_budget').value;
+
+            if (!id || !name || !budget) {
+                showMessage('Please fill all fields', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/insert`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        sql: `INSERT INTO departments VALUES (${id}, '${name}', ${budget})`
+                    })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    showMessage('✓ Department added successfully!', 'success');
+                    document.getElementById('dept_id').value = '';
+                    document.getElementById('dept_name').value = '';
+                    document.getElementById('dept_budget').value = '';
+                    loadDepartments();
+                } else {
+                    showMessage(data.error || 'Error adding department', 'error');
+                }
+            } catch (error) {
+                showMessage('Error: ' + error.message, 'error');
+            }
+        }
+
+        async function loadDepartments() {
+            try {
+                const response = await fetch(`${API_URL}/select`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sql: 'SELECT * FROM departments' })
+                });
+
+                const data = await response.json();
+                const container = document.getElementById('departments-list');
+
+                if (!data.rows || data.rows.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No departments yet. Add one above!</div>';
+                    return;
+                }
+
+                let html = '<table><thead><tr><th>ID</th><th>Name</th><th>Budget</th><th>Actions</th></tr></thead><tbody>';
+                data.rows.forEach(row => {
+                    html += `
+                        <tr>
+                            <td>${row.id}</td>
+                            <td>${row.name}</td>
+                            <td>$${row.budget.toLocaleString()}</td>
+                            <td class="actions">
+                                <button class="btn-small secondary" onclick="updateDepartmentBudget(${row.id})">Update Budget</button>
+                                <button class="btn-small danger" onclick="deleteDepartment(${row.id})">Delete</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                html += '</tbody></table>';
+                container.innerHTML = html;
+            } catch (error) {
+                document.getElementById('departments-list').innerHTML = '<div class="empty-state">Error loading departments. Have you created the tables?</div>';
+            }
+        }
+
+        async function updateDepartmentBudget(id) {
+            const newBudget = prompt('Enter new budget:');
+            if (!newBudget) return;
+
+            try {
+                const response = await fetch(`${API_URL}/update`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        sql: `UPDATE departments SET budget = ${newBudget} WHERE id = ${id}`
+                    })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    showMessage('✓ Budget updated successfully!', 'success');
+                    loadDepartments();
+                } else {
+                    showMessage(data.error, 'error');
+                }
+            } catch (error) {
+                showMessage('Error: ' + error.message, 'error');
+            }
+        }
+
+        async function deleteDepartment(id) {
+            if (!confirm('Are you sure you want to delete this department?')) return;
+
+            try {
+                const response = await fetch(`${API_URL}/delete`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        sql: `DELETE FROM departments WHERE id = ${id}`
+                    })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    showMessage('✓ Department deleted successfully!', 'success');
+                    loadDepartments();
+                } else {
+                    showMessage(data.error, 'error');
+                }
+            } catch (error) {
+                showMessage('Error: ' + error.message, 'error');
+            }
+        }
+
+        async function addEmployee() {
+            const id = document.getElementById('emp_id').value;
+            const name = document.getElementById('emp_name').value;
+            const email = document.getElementById('emp_email').value;
+            const deptId = document.getElementById('emp_dept_id').value;
+
+            if (!id || !name || !email || !deptId) {
+                showMessage('Please fill all fields', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/insert`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        sql: `INSERT INTO employees VALUES (${id}, '${name}', '${email}', ${deptId})`
+                    })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    showMessage('✓ Employee added successfully!', 'success');
+                    document.getElementById('emp_id').value = '';
+                    document.getElementById('emp_name').value = '';
+                    document.getElementById('emp_email').value = '';
+                    document.getElementById('emp_dept_id').value = '';
+                    loadEmployees();
+                } else {
+                    showMessage(data.error || 'Error adding employee', 'error');
+                }
+            } catch (error) {
+                showMessage('Error: ' + error.message, 'error');
+            }
+        }
+
+        async function loadEmployees() {
+            try {
+                const response = await fetch(`${API_URL}/select`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sql: 'SELECT * FROM employees' })
+                });
+
+                const data = await response.json();
+                const container = document.getElementById('employees-list');
+
+                if (!data.rows || data.rows.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No employees yet. Add one above!</div>';
+                    return;
+                }
+
+                let html = '<table><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Dept ID</th><th>Actions</th></tr></thead><tbody>';
+                data.rows.forEach(row => {
+                    html += `
+                        <tr>
+                            <td>${row.id}</td>
+                            <td>${row.name}</td>
+                            <td>${row.email}</td>
+                            <td>${row.department_id}</td>
+                            <td class="actions">
+                                <button class="btn-small secondary" onclick="updateEmployeeDept(${row.id})">Change Dept</button>
+                                <button class="btn-small danger" onclick="deleteEmployee(${row.id})">Delete</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                html += '</tbody></table>';
+                container.innerHTML = html;
+            } catch (error) {
+                document.getElementById('employees-list').innerHTML = '<div class="empty-state">Error loading employees. Have you created the tables?</div>';
+            }
+        }
+
+        async function updateEmployeeDept(id) {
+            const newDeptId = prompt('Enter new department ID:');
+            if (!newDeptId) return;
+
+            try {
+                const response = await fetch(`${API_URL}/update`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        sql: `UPDATE employees SET department_id = ${newDeptId} WHERE id = ${id}`
+                    })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    showMessage('✓ Department updated successfully!', 'success');
+                    loadEmployees();
+                } else {
+                    showMessage(data.error, 'error');
+                }
+            } catch (error) {
+                showMessage('Error: ' + error.message, 'error');
+            }
+        }
+
+        async function deleteEmployee(id) {
+            if (!confirm('Are you sure you want to delete this employee?')) return;
+
+            try {
+                const response = await fetch(`${API_URL}/delete`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        sql: `DELETE FROM employees WHERE id = ${id}`
+                    })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    showMessage('✓ Employee deleted successfully!', 'success');
+                    loadEmployees();
+                } else {
+                    showMessage(data.error, 'error');
+                }
+            } catch (error) {
+                showMessage('Error: ' + error.message, 'error');
+            }
+        }
+
+        async function loadJoinView() {
+            try {
+                const response = await fetch(`${API_URL}/select`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        sql: 'SELECT * FROM employees JOIN departments ON employees.department_id = departments.id'
+                    })
+                });
+
+                const data = await response.json();
+                const container = document.getElementById('join-list');
+
+                if (!data.rows || data.rows.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No data to join. Add departments and employees first!</div>';
+                    return;
+                }
+
+                let html = '<table><thead><tr><th>Employee ID</th><th>Employee Name</th><th>Email</th><th>Department</th><th>Budget</th></tr></thead><tbody>';
+                data.rows.forEach(row => {
+                    html += `
+                        <tr>
+                            <td>${row['employees.id']}</td>
+                            <td>${row['employees.name']}</td>
+                            <td>${row['employees.email']}</td>
+                            <td>${row['departments.name']}</td>
+                            <td>$${row['departments.budget'].toLocaleString()}</td>
+                        </tr>
+                    `;
+                });
+                html += '</tbody></table>';
+                container.innerHTML = html;
+            } catch (error) {
+                document.getElementById('join-list').innerHTML = '<div class="empty-state">Error loading JOIN view. Make sure both tables exist and have data.</div>';
+            }
+        }
+    </script>
+</body>
+</html>

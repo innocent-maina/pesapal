@@ -25,7 +25,9 @@ from typing import List, Optional, Dict, Any
 import sys
 
 # Import the prsql components
-from prsql import Database, Executor, Parser
+from models import Database
+from executor import Executor
+from parser import Parser
 
 
 # ============================================================================
