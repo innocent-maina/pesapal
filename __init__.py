@@ -1,13 +1,6 @@
 """
 prsql - Educational In-Memory Relational Database Engine
 
-A minimal RDBMS designed to demonstrate core database concepts:
-- Dynamic table creation with schema enforcement
-- Hash-based indexing
-- Constraint enforcement (PRIMARY KEY, UNIQUE)
-- INNER JOIN support
-- SQL-like query interface
-
 Package structure:
     models.py    - Core data structures (Column, Index, Table, Database)
     parser.py    - SQL parser
